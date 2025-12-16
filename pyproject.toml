@@ -1,0 +1,10 @@
+[project]
+name = "penv"
+version = "0.1.0"
+description = "Finds a python environment in the current directory and activates it."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+penv = "main:main"
