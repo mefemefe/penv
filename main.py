@@ -11,86 +11,10 @@ Usage:
     # or
     source <(penv)
 """
-
 import argparse
-import os
 import sys
 from pathlib import Path
-
-
-def is_venv(path: Path) -> bool:
-    """Check if a directory is a valid Python virtual environment."""
-    if path.is_dir():
-        # Check for Unix-style venv
-        activate_unix = path / "bin" / "activate"
-        if activate_unix.exists():
-            return True
-        
-        # Check for Windows-style venv
-        activate_windows = path / "Scripts" / "activate"
-        if activate_windows.exists():
-            return True
-    
-    return False
-
-
-def find_venvs(search_dir: Path, max_depth: int = 3) -> list[Path]:
-    """
-    Find all virtual environments in the given directory.
-    
-    Searches common names first (venv, .venv), then does a deeper search
-    in subdirectories up to max_depth.
-    """
-    found = []
-    
-    # Check common venv names first (priority order)
-    common_names = [".venv", "venv", "env", ".env"]
-    for name in common_names:
-        candidate = search_dir / name
-        if is_venv(candidate):
-            found.append(candidate)
-    
-    # Search subdirectories for other venvs
-    def search_recursive(directory: Path, current_depth: int):
-        if current_depth > max_depth:
-            return
-        
-        try:
-            for entry in directory.iterdir():
-                if not entry.is_dir():
-                    continue
-                
-                # Skip common non-venv directories
-                if entry.name in {".git", "__pycache__", "node_modules", ".tox", ".nox"}:
-                    continue
-                
-                # Skip if we already found this as a common name
-                if entry in found:
-                    continue
-                
-                if is_venv(entry):
-                    found.append(entry)
-                else:
-                    # Keep searching deeper
-                    search_recursive(entry, current_depth + 1)
-        except PermissionError:
-            pass
-    
-    search_recursive(search_dir, 1)
-    return found
-
-
-def get_activate_path(venv_path: Path) -> Path:
-    """Get the path to the activate script for a venv."""
-    unix_activate = venv_path / "bin" / "activate"
-    if unix_activate.exists():
-        return unix_activate
-    
-    windows_activate = venv_path / "Scripts" / "activate"
-    if windows_activate.exists():
-        return windows_activate
-    
-    raise FileNotFoundError(f"No activate script found in {venv_path}")
+from util import find_venvs, get_activate_path
 
 
 def main():
@@ -103,6 +27,11 @@ def main():
         type=Path,
         default=Path.cwd(),
         help="Directory to search for virtual environments (default: current directory)",
+    )
+    parser.add_argument(
+        "-c", "--common",
+        action="store_true",
+        help="Only search for common virtual environment names (venv, .venv, env, .env)",
     )
     parser.add_argument(
         "--depth",
@@ -128,14 +57,14 @@ def main():
     )
     
     args = parser.parse_args()
-    
+
     search_dir = args.directory.resolve()
     
     if not search_dir.exists():
         print(f"Error: Directory does not exist: {search_dir}", file=sys.stderr)
         sys.exit(1)
     
-    venvs = find_venvs(search_dir, args.depth)
+    venvs = find_venvs(search_dir, args.depth, args.common)
     
     if not venvs:
         print(f"No virtual environments found in {search_dir}", file=sys.stderr)
@@ -161,7 +90,7 @@ def main():
         selected = venvs[0]
         if not args.quiet:
             print(f"Multiple virtual environments found, using: {selected.name}", file=sys.stderr)
-            print(f"Use --list to see all, or --select N to choose a specific one.", file=sys.stderr)
+            print("Use --list to see all, or --select N to choose a specific one.", file=sys.stderr)
     
     activate_path = get_activate_path(selected)
     
