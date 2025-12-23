@@ -55,15 +55,24 @@ def main():
         action="store_true",
         help="Suppress informational messages (only output the activation command)",
     )
-    
+
+    # PARSE
     args = parser.parse_args()
 
+
+    # VALIDATE DIR ---
     search_dir = args.directory.resolve()
     
     if not search_dir.exists():
         print(f"Error: Directory does not exist: {search_dir}", file=sys.stderr)
         sys.exit(1)
     
+    if not search_dir.is_dir():
+        print(f"Error: {search_dir} is not a directory", file=sys.stderr)
+        sys.exit(1)
+
+
+    # FIND VENVS ---
     venvs = find_venvs(search_dir, args.depth, args.common)
     
     if not venvs:
@@ -76,8 +85,9 @@ def main():
             relative = venv.relative_to(search_dir) if venv.is_relative_to(search_dir) else venv
             print(f"  {i}. {relative}", file=sys.stderr)
         sys.exit(0)
-    
-    # Select which venv to activate
+
+
+    # SELECT VENV ---
     if len(venvs) == 1:
         selected = venvs[0]
     elif args.select:
@@ -91,7 +101,9 @@ def main():
         if not args.quiet:
             print(f"Multiple virtual environments found, using: {selected.name}", file=sys.stderr)
             print("Use --list to see all, or --select N to choose a specific one.", file=sys.stderr)
-    
+
+
+    # ACTIVATE ---
     activate_path = get_activate_path(selected)
     
     if not args.quiet:

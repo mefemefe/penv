@@ -22,23 +22,23 @@ source <(penv)
 
 ### Shell Alias
 
-For convenience, add this to your `~/.bashrc` or `~/.zshrc`:
+For convenience, add this to your aliases (`~/.bashrc`, `~/.zshrc`, etc):
 
 ```bash
-alias activate='eval "$(penv)"'
+alias venv='eval "$(penv)"'
 ```
 
 Then you can simply run:
 
 ```bash
-activate
+venv
 ```
 
 ## Options
 
 ```
 -d, --directory DIR   Directory to search (default: current directory)
---depth N             Maximum search depth (default: 3)
+--depth N             Maximum search depth (default: 1)
 -l, --list            List all found virtual environments
 -s, --select N        Select the Nth environment if multiple are found
 -q, --quiet           Only output the activation command
@@ -50,4 +50,4 @@ activate
 2. **Deep search**: Then recursively searches subdirectories up to the specified depth
 3. **Validation**: Verifies each candidate by checking for `bin/activate` (Unix) or `Scripts/activate` (Windows)
 
-If multiple environments are found, it uses the first one by default. Use `--list` to see all found environments, or `--select N` to choose a specific one.
+If multiple environments are found, it uses the first one by default. Use `--list` to see all found environments, and `--select N` to choose a specific one.
