@@ -88,12 +88,13 @@ def main():
 
 
     # SELECT VENV ---
+    if args.select is not None and not 1 <= args.select <= len(venvs):
+        print(f"Error: Invalid selection {args.select}. Valid range: 1-{len(venvs)}", file=sys.stderr)
+        sys.exit(1)
+
     if len(venvs) == 1:
         selected = venvs[0]
-    elif args.select:
-        if args.select < 1 or args.select > len(venvs):
-            print(f"Error: Invalid selection {args.select}. Valid range: 1-{len(venvs)}", file=sys.stderr)
-            sys.exit(1)
+    elif args.select is not None:
         selected = venvs[args.select - 1]
     else:
         # Multiple venvs found, use the first one but warn
